@@ -49,9 +49,6 @@ def _create_parser() -> argparse.ArgumentParser:
             "--instance", "-i", type=str, help="ID for cloud.snowleopard.ai instance to query"
         )
         subparser.add_argument(
-            "--datafile", "-df", type=str, help="ID for playground datafile to query"
-        )
-        subparser.add_argument(
             "--knownData",
             "-d",
             action="append",
@@ -108,7 +105,6 @@ def _retrieve(parsed_args):
                 user_query=parsed_args.question,
                 known_data=known_data,
                 instance_id=parsed_args.instance,
-                datafile_id=parsed_args.datafile,
             )
             print(json.dumps(dataclasses.asdict(resp)))
     except APIBadRequest as e:
@@ -130,7 +126,6 @@ def _response(parsed_args):
                 known_data=known_data,
                 user_query=parsed_args.question,
                 instance_id=parsed_args.instance,
-                datafile_id=parsed_args.datafile,
             ):
                 print(json.dumps(dataclasses.asdict(chunk)))
     except SLException as e:
