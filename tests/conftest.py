@@ -13,16 +13,16 @@ load_dotenv()
 
 CASSETTES_DIR = Path(__file__).parent / "cassettes"
 HOW_MANY_SUPERHEROES = str(CASSETTES_DIR / "how_many_superheroes.yaml")
-HOW_MANY_SUPERHEROES_NO_DFID = str(CASSETTES_DIR / "how_many_superheroes_no_dfid.yaml")
+HOW_MANY_SUPERHEROES_NO_INSTANCE = str(CASSETTES_DIR / "how_many_superheroes_no_instance.yaml")
 HOW_MANY_SUPERHEROES_RESPONSE = str(
     CASSETTES_DIR / "how_many_superheroes_response.yaml"
 )
 
 
 @pytest.fixture(scope="module")
-def vcr_config(superheroes, loc):
+def vcr_config(superheroes_instance, loc):
     def replace_subs(request: Request):
-        request.uri = request.uri.replace(superheroes, "superheroes_dfid")
+        request.uri = request.uri.replace(superheroes_instance, "superheroes_instance_id")
         request.uri = request.uri.replace(loc.rstrip("/"), "https://api.snowleopard.ai")
         return request
 
@@ -34,9 +34,8 @@ def vcr_config(superheroes, loc):
 
 
 @pytest.fixture(scope="module")
-def superheroes():
-    # when client supports uploading datafiles, this will become part of workflow
-    return os.environ.get("SUPERHEROES_DFID", "superheroes_dfid")
+def superheroes_instance():
+    return os.environ.get("SUPERHEROES_INSTANCE_ID", "superheroes_instance_id")
 
 
 @pytest.fixture

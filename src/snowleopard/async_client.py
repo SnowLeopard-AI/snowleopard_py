@@ -35,10 +35,9 @@ class AsyncSnowLeopardClient(SLClientBase):
         user_query: str,
         known_data: Optional[Dict[str, Any]] = None,
         instance_id: Optional[str] = None,
-        datafile_id: Optional[str] = None,
     ) -> RetrieveResponseObjects:
         resp = await self.client.post(
-            url=self._build_path(instance_id, datafile_id, "retrieve"),
+            url=self._build_path(instance_id, "retrieve"),
             json=self._build_request_body(user_query, known_data),
         )
         return self._parse_retrieve(resp)
@@ -49,11 +48,10 @@ class AsyncSnowLeopardClient(SLClientBase):
         known_data: Optional[Dict[str, Any]] = None,
         user_query: str,
         instance_id: Optional[str] = None,
-        datafile_id: Optional[str] = None,
     ) -> AsyncGenerator[ResponseDataObjects, None]:
         async with self.client.stream(
             "POST",
-            self._build_path(instance_id, datafile_id, "response"),
+            self._build_path(instance_id, "response"),
             json=self._build_request_body(user_query, known_data),
         ) as resp:
             self._raise_for_status(resp)
@@ -70,7 +68,7 @@ class AsyncSnowLeopardClient(SLClientBase):
     ) -> FeedbackResponse:
         self._require_instance_id(instance_id)
         resp = await self.client.post(
-            url=self._build_path(instance_id, None, "feedback"),
+            url=self._build_path(instance_id, "feedback"),
             json=self._build_feedback_body(feedback_text, datasource_id, schema_id),
         )
         return self._parse_feedback(resp)

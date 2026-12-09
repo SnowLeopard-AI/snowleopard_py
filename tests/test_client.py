@@ -13,7 +13,7 @@ from .conftest import (
     HOW_MANY_SUPERHEROES,
     CASSETTES_DIR,
     HOW_MANY_SUPERHEROES_RESPONSE,
-    HOW_MANY_SUPERHEROES_NO_DFID,
+    HOW_MANY_SUPERHEROES_NO_INSTANCE,
 )
 
 T = TypeVar("T")
@@ -45,57 +45,47 @@ def cassette(cassette_loc: Union[str, Path]):
     )
 
 
-def test_build_path_instance_only():
-    assert SLClientBase._build_path("my-instance", None, "retrieve") == "v1/instances/my-instance/retrieve"
+def test_build_path_instance():
+    assert SLClientBase._build_path("my-instance", "retrieve") == "v1/instances/my-instance/retrieve"
 
 
-def test_build_path_datafile_only():
-    assert SLClientBase._build_path(None, "my-datafile", "retrieve") == "datafiles/my-datafile/retrieve"
-
-
-def test_build_path_instance_takes_precedence():
-    # instance_id wins when both are provided
-    assert SLClientBase._build_path("my-instance", "my-datafile", "retrieve") == "v1/instances/my-instance/retrieve"
-
-
-def test_build_path_neither():
-    assert SLClientBase._build_path(None, None, "retrieve") == "retrieve"
+def test_build_path_no_instance():
+    # with no instance_id the bare endpoint is used, for a client pointed directly at a SLAPI
+    assert SLClientBase._build_path(None, "retrieve") == "retrieve"
 
 
 def test_build_path_feedback_instance():
     assert (
-        SLClientBase._build_path("my-instance", None, "feedback")
+        SLClientBase._build_path("my-instance", "feedback")
         == "v1/instances/my-instance/feedback"
     )
 
 
-def test_build_path_feedback_neither():
-    # /feedback is not served by the datafile deployment, so callers always
-    # pass datafile_id=None; with no instance_id either, the bare endpoint is used.
-    assert SLClientBase._build_path(None, None, "feedback") == "feedback"
+def test_build_path_feedback_no_instance():
+    assert SLClientBase._build_path(None, "feedback") == "feedback"
 
 
 @cassette(HOW_MANY_SUPERHEROES)
-async def test_retrieve_with_success(any_client, superheroes, how_many_superheroes_q):
+async def test_retrieve_with_success(any_client, superheroes_instance, how_many_superheroes_q):
     resp = await maybe_await(
-        any_client.retrieve(user_query=how_many_superheroes_q, datafile_id=superheroes)
+        any_client.retrieve(user_query=how_many_superheroes_q, instance_id=superheroes_instance)
     )
     assert "6895" in str(resp.data[0].rows)
 
 
-@cassette(HOW_MANY_SUPERHEROES_NO_DFID)
-async def test_retrieve_with_success_no_dfid(any_client, how_many_superheroes_q):
+@cassette(HOW_MANY_SUPERHEROES_NO_INSTANCE)
+async def test_retrieve_with_success_no_instance(any_client, how_many_superheroes_q):
     any_client.client.base_url = "https://localhost:8000"
     resp = await maybe_await(any_client.retrieve(user_query=how_many_superheroes_q))
     assert "6895" in str(resp.data[0].rows)
 
 
 @cassette(CASSETTES_DIR / "not_in_schema.yaml")
-async def test_retrieve_not_in_schema(any_client, superheroes):
+async def test_retrieve_not_in_schema(any_client, superheroes_instance):
     resp = await maybe_await(
         any_client.retrieve(
             user_query="What language is the most spoken amongst superheroes?",
-            datafile_id=superheroes,
+            instance_id=superheroes_instance,
         )
     )
     assert isinstance(resp, APIError)
@@ -107,11 +97,11 @@ async def test_retrieve_not_in_schema(any_client, superheroes):
 
 
 @cassette(CASSETTES_DIR / "query_error.yaml")
-async def test_retrieve_with_bad_query(any_client, superheroes):
+async def test_retrieve_with_bad_query(any_client, superheroes_instance):
     resp = await maybe_await(
         any_client.retrieve(
             user_query="What language is the most spoken amongst superheroes?",
-            datafile_id=superheroes,
+            instance_id=superheroes_instance,
         )
     )
     # currently api is not returning this as error kind, which is definitely confusing
@@ -142,12 +132,12 @@ async def test_response_with_empty_query(any_client, user_query):
 
 
 @cassette(HOW_MANY_SUPERHEROES_RESPONSE)
-async def test_response_with_success(any_client, superheroes, how_many_superheroes_q):
+async def test_response_with_success(any_client, superheroes_instance, how_many_superheroes_q):
     resp = [
         o
         async for o in maybe_await_iter(
             any_client.response(
-                user_query=how_many_superheroes_q, datafile_id=superheroes
+                user_query=how_many_superheroes_q, instance_id=superheroes_instance
             )
         )
     ]

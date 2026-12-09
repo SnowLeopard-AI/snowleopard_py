@@ -8,7 +8,7 @@ from snowleopard.client import SnowLeopardClient
 from .conftest import (
     HOW_MANY_SUPERHEROES,
     HOW_MANY_SUPERHEROES_RESPONSE,
-    HOW_MANY_SUPERHEROES_NO_DFID,
+    HOW_MANY_SUPERHEROES_NO_INSTANCE,
 )
 
 
@@ -30,7 +30,7 @@ def test_main_no_args(capsys):
 
 
 @pytest.mark.parametrize("user_query", _empty_query_cases)
-def test_retrieve_command_blank_user_query(capsys, loc, superheroes, api_key, user_query):
+def test_retrieve_command_blank_user_query(capsys, loc, superheroes_instance, api_key, user_query):
     try:
         main(
             [
@@ -39,8 +39,8 @@ def test_retrieve_command_blank_user_query(capsys, loc, superheroes, api_key, us
                 "-a",
                 api_key,
                 "retrieve",
-                "-df",
-                superheroes,
+                "-i",
+                superheroes_instance,
                 user_query,
             ]
         )
@@ -53,7 +53,7 @@ def test_retrieve_command_blank_user_query(capsys, loc, superheroes, api_key, us
 
 @pytest.mark.default_cassette(HOW_MANY_SUPERHEROES)
 @pytest.mark.vcr
-def test_retrieve_command(capsys, loc, superheroes, api_key, how_many_superheroes_q):
+def test_retrieve_command(capsys, loc, superheroes_instance, api_key, how_many_superheroes_q):
     main(
         [
             "-l",
@@ -61,8 +61,8 @@ def test_retrieve_command(capsys, loc, superheroes, api_key, how_many_superheroe
             "-a",
             api_key,
             "retrieve",
-            "-df",
-            superheroes,
+            "-i",
+            superheroes_instance,
             how_many_superheroes_q,
         ]
     )
@@ -71,9 +71,9 @@ def test_retrieve_command(capsys, loc, superheroes, api_key, how_many_superheroe
     assert "callId" in json.loads(stdout)
 
 
-@pytest.mark.default_cassette(HOW_MANY_SUPERHEROES_NO_DFID)
+@pytest.mark.default_cassette(HOW_MANY_SUPERHEROES_NO_INSTANCE)
 @pytest.mark.vcr
-def test_retrieve_command_no_dfid(capsys, api_key, how_many_superheroes_q):
+def test_retrieve_command_no_instance(capsys, api_key, how_many_superheroes_q):
     main(
         [
             "-l",
@@ -90,7 +90,7 @@ def test_retrieve_command_no_dfid(capsys, api_key, how_many_superheroes_q):
 
 
 @pytest.mark.parametrize("user_query", _empty_query_cases)
-def test_response_command_blank_user_query(capsys, loc, superheroes, api_key, user_query):
+def test_response_command_blank_user_query(capsys, loc, superheroes_instance, api_key, user_query):
     try:
         main(
             [
@@ -99,8 +99,8 @@ def test_response_command_blank_user_query(capsys, loc, superheroes, api_key, us
                 "-a",
                 api_key,
                 "response",
-                "-df",
-                superheroes,
+                "-i",
+                superheroes_instance,
                 user_query,
             ]
         )
@@ -113,7 +113,7 @@ def test_response_command_blank_user_query(capsys, loc, superheroes, api_key, us
 
 @pytest.mark.default_cassette(HOW_MANY_SUPERHEROES_RESPONSE)
 @pytest.mark.vcr
-def test_response_command(capsys, loc, superheroes, api_key, how_many_superheroes_q):
+def test_response_command(capsys, loc, superheroes_instance, api_key, how_many_superheroes_q):
     main(
         [
             "-l",
@@ -121,8 +121,8 @@ def test_response_command(capsys, loc, superheroes, api_key, how_many_superheroe
             "-a",
             api_key,
             "response",
-            "--datafile",
-            superheroes,
+            "--instance",
+            superheroes_instance,
             how_many_superheroes_q,
         ]
     )
